@@ -1,0 +1,5 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": { "allowJs": true, "noEmit": true },
+  "include": ["screens/**/*", "context/**/*", "data/**/*", "components/**/*", "src/**/*", "firebaseConfig.js"]
+}

@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function spotExists(spot) {
+      return spot in ['1', '2', '3', '4', '5'];
+    }
+    match /users/{uid}/saved/{spot} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && spotExists(spot) && request.resource.data.keys().hasOnly(['savedAt'])
+        && request.resource.data.savedAt == request.time;
+    }
+    match /places/{spot}/reviews/{uid} {
+      allow read: if signedIn() && spotExists(spot);
+      allow create, update: if signedIn() && request.auth.uid == uid && spotExists(spot)
+        && request.resource.data.keys().hasOnly(['rating', 'comment', 'updatedAt'])
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.comment is string && request.resource.data.comment.size() <= 500
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}
