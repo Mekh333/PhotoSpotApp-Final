@@ -23,7 +23,7 @@ function Routes() {
   return (
     <SavedProvider key={uid ?? 'signed-out'} uid={uid}>
       <ReviewsProvider uid={uid}>
-        <StatusBar barStyle="light-content" />
+        <StatusBar barStyle="dark-content" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
           <Stack.Protected guard={!user}>
             <Stack.Screen name="login" />

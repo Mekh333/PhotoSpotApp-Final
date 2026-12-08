@@ -13,7 +13,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../components/Design';
+import { colors, editorialFont } from '../components/Design';
 
 import { router } from 'expo-router';
 import { createUserWithEmailAndPassword, signOut } from 'firebase/auth';
@@ -246,7 +246,7 @@ export default function SignupScreen() {
           style={styles.registerButton}
           disabled={busy || !auth} onPress={handleRegister}
         >
-          {busy ? <ActivityIndicator color="#0F172A" /> : (
+          {busy ? <ActivityIndicator color={colors.onAccent} /> : (
             <Text style={styles.registerText}>{account ? 'Save Profile' : 'Register'}</Text>
           )}
         </TouchableOpacity>
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.slate,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
@@ -323,6 +323,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     color: colors.ink,
+    fontFamily: editorialFont,
     fontSize: 30,
     fontWeight: 'bold',
     marginBottom: 8,
@@ -341,7 +342,7 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.slate,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 14,
@@ -362,14 +363,14 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   registerButton: {
-    backgroundColor: colors.cyan,
+    backgroundColor: colors.accent,
     minHeight: 52,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   registerText: {
-    color: '#0F172A',
+    color: colors.onAccent,
     fontSize: 14,
     fontWeight: 'bold',
   },
@@ -393,7 +394,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   signInLink: {
-    color: colors.cyan,
+    color: colors.accent,
     fontSize: 14,
     fontWeight: 'bold',
   },

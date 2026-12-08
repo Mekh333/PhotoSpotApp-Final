@@ -39,7 +39,7 @@ function ReviewForm({ place, user, own }) {
       {[1, 2, 3, 4, 5].map((value) => <TouchableOpacity key={value} accessibilityRole="button"
         accessibilityLabel={value + ' out of 5'} accessibilityState={{ selected: rating === value }}
         onPress={() => setRating(value)} disabled={busy} style={formStyles.star}>
-        <Ionicons name={value <= rating ? 'star' : 'star-outline'} size={34} color={colors.cyan} />
+        <Ionicons name={value <= rating ? 'star' : 'star-outline'} size={34} color={colors.accent} />
       </TouchableOpacity>)}
     </View>
     <Text style={[styles.link, formStyles.center]}>{rating ? rating + ' out of 5' + (rating === 5 ? ' · Loved it' : '') : 'Choose a rating'}</Text>
@@ -67,7 +67,7 @@ export default function WriteReviewScreen() {
     <Page>
       <Header title={own ? 'Edit Review' : 'Write Review'} backTo={place ? '/reviews/' + id : '/explore'} />
       {!place && <Text style={styles.body}>This photography spot is unavailable.</Text>}
-      {place && status === 'loading' && <ActivityIndicator accessibilityLabel="Loading review" color={colors.cyan} />}
+      {place && status === 'loading' && <ActivityIndicator accessibilityLabel="Loading review" color={colors.accent} />}
       {place && status === 'error' && <TextAction title="Could not load reviews. Retry" onPress={retry} />}
       {place && status === 'ready' && <ReviewForm key={id + (own?.id ?? '')} place={place} user={user} own={own} />}
     </Page>
@@ -78,8 +78,8 @@ const formStyles = StyleSheet.create({
   ratingRow: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap' },
   star: { minWidth: 46, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   center: { textAlign: 'center' },
-  commentBox: { backgroundColor: colors.slate, borderColor: colors.cyan, borderWidth: 1, borderRadius: 15, padding: 14 },
+  commentBox: { backgroundColor: colors.card, borderRadius: 15, padding: 14 },
   comment: { minHeight: 130, textAlignVertical: 'top', color: colors.ink, fontSize: 16 },
   counter: { color: colors.muted, textAlign: 'right', marginTop: 8 },
-  error: { color: '#FCA5A5', fontSize: 14 },
+  error: { color: colors.danger, fontSize: 14 },
 });

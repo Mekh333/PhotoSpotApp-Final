@@ -28,7 +28,8 @@ export default function SpotScreen() {
     {place ? <>
       <SpotImage key={place.id} place={place} style={[styles.hero, { aspectRatio: 1.82 }]} />
       <View style={{ gap: 4 }}>
-        <Text style={[styles.heading, { fontSize: 27 }]}>{place.name}</Text>
+        <Text style={styles.category}>{place.category}</Text>
+        <Text style={styles.heading}>{place.name}</Text>
         <Text style={styles.body}>{place.location}</Text>
         <View style={[styles.row, { flexWrap: 'wrap' }]}>
           <Rating spotId={place.id} count />
@@ -36,8 +37,16 @@ export default function SpotScreen() {
         </View>
       </View>
       <Text style={styles.body}>{place.description}</Text>
+      {!!place.warning && <View style={[styles.panel, { backgroundColor: colors.secondary }]}>
+        <View style={styles.row}>
+          <Ionicons name="warning-outline" color={colors.danger} size={22} />
+          <Text style={[styles.cardTitle, { color: colors.danger }]}>Access and safety</Text>
+        </View>
+        <Text style={[styles.body, { color: colors.ink }]}>{place.warning}</Text>
+        <TextAction title="Check NSW National Parks advice" onPress={() => openLink(place.accessUrl)} />
+      </View>}
       <View style={[styles.panel, styles.row]}>
-        <Ionicons name="sunny-outline" color={colors.cyan} size={24} />
+        <Ionicons name="sunny-outline" color={colors.accent} size={24} />
         <View style={styles.fill}>
           <Text style={styles.cardTitle}>Best photography time</Text>
           <Text style={styles.body}>{place.bestTime}</Text>
@@ -46,6 +55,8 @@ export default function SpotScreen() {
       <View style={{ gap: 6 }}>
         <Text style={styles.cardTitle}>Tips &amp; safe access</Text>
         <Text style={styles.body}>{place.tips}</Text>
+        {!!place.accessUrl && !place.warning && <TextAction title="Check NSW National Parks advice"
+          onPress={() => openLink(place.accessUrl)} />}
       </View>
       <View style={styles.row}>
         <Button title={isSaved(id) ? 'Saved' : 'Save'} icon={isSaved(id) ? 'bookmark' : 'bookmark-outline'}

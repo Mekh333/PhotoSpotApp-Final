@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  StatusBar,
 } from 'react-native';
 
 import {
@@ -17,13 +18,16 @@ import {
 
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
-import { IconButton, colors } from '../components/Design';
+import { IconButton } from '../components/Design';
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+const colors = { canvas: '#000000', slate: '#1C2636', ink: '#F5F8FC', muted: '#AABACD', cyan: '#34B9E9' };
 
 export default function CameraScreen() {
   const cameraRef = useRef(null);
   const isFocused = useIsFocused();
+  const statusBar = isFocused && <StatusBar barStyle="light-content" />;
 
   const [permission, requestPermission] =
     useCameraPermissions();
@@ -111,6 +115,7 @@ export default function CameraScreen() {
   if (!permission) {
     return (
       <View style={styles.center}>
+        {statusBar}
         <ActivityIndicator size="large" color={colors.cyan} />
         <Text style={styles.message}>
           Checking camera permission...
@@ -123,6 +128,7 @@ export default function CameraScreen() {
   if (photo) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
+        {statusBar}
         <Text style={styles.heading}>Photo Preview</Text>
 
         <Text style={styles.subtitle}>
@@ -174,6 +180,7 @@ export default function CameraScreen() {
   if (!permission.granted) {
     return (
       <View style={styles.center}>
+        {statusBar}
         <Ionicons
           name="camera-outline"
           size={65}
@@ -213,11 +220,12 @@ export default function CameraScreen() {
   // Main camera interface
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      {statusBar}
 
       <View style={styles.cameraHeader}>
         <Text accessibilityRole="header" style={styles.heading}>Camera</Text>
         {facing === 'back' && <IconButton icon={flash ? 'flash-outline' : 'flash-off-outline'}
-          label={flash ? 'Turn flash off' : 'Turn flash on'} disabled={capturing || picking}
+          label={flash ? 'Turn flash off' : 'Turn flash on'} color={colors.cyan} disabled={capturing || picking}
           onPress={() => setFlash((value) => !value)} />}
       </View>
 

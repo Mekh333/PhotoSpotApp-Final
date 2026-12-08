@@ -69,17 +69,19 @@ try {
   assert.equal((await getDocFromServer(review(alice.db))).data().rating, 5);
   await deleteDoc(review(alice.db));
   assert.equal((await getDocFromServer(review(alice.db))).exists(), false);
-  for (const spotId of ['6', '7']) {
+  for (const spotId of Array.from({ length: 19 }, (_, index) => String(index + 1))) {
     const ownBookmark = bookmark(alice.db, spotId);
     const ownReview = (db) => doc(db, 'places', spotId, 'reviews', user.uid);
     await setDoc(ownBookmark, { savedAt: serverTimestamp() });
     await assert.rejects(getDocFromServer(bookmark(bob.db, spotId)), denied);
     await assert.rejects(setDoc(bookmark(bob.db, spotId), { savedAt: serverTimestamp() }), denied);
+    await assert.rejects(deleteDoc(bookmark(bob.db, spotId)), denied);
     await runTransaction(alice.db, async (transaction) => {
       transaction.set(ownReview(alice.db), payload(5));
     });
     assert.equal((await getDocFromServer(ownReview(bob.db))).data().rating, 5);
     await assert.rejects(setDoc(ownReview(bob.db), payload(4)), denied);
+    await assert.rejects(deleteDoc(ownReview(bob.db)), denied);
     await runTransaction(alice.db, async (transaction) => {
       transaction.delete(ownReview(alice.db));
     });

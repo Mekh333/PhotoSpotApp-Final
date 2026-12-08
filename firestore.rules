@@ -5,7 +5,10 @@ service cloud.firestore {
       return request.auth != null;
     }
     function spotExists(spot) {
-      return spot in ['1', '2', '3', '4', '5', '6', '7'];
+      return spot in [
+        '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
+        '11', '12', '13', '14', '15', '16', '17', '18', '19'
+      ];
     }
     match /users/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;

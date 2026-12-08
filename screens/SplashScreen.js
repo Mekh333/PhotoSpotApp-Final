@@ -8,13 +8,13 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../components/Design';
+import { colors, editorialFont } from '../components/Design';
 
 export default function SplashScreen() {
   return (
     <View style={styles.container}>
       <StatusBar
-        barStyle="light-content"
+        barStyle="dark-content"
         backgroundColor={colors.canvas}
       />
 
@@ -30,13 +30,13 @@ export default function SplashScreen() {
         <Text style={styles.title}>PhotoSpot</Text>
 
         <Text style={styles.tagline}>
-          Discover. Capture. Remember.
+          Explore. Capture. Remember.
         </Text>
 
         <View style={styles.loading}>
           <ActivityIndicator
             size="small"
-            color={colors.cyan}
+            color={colors.accent}
           />
           <Text style={styles.loadingText}>
             LOADING...
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: colors.slate,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
     justifyContent: 'center',
@@ -70,6 +70,7 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
   title: {
+    fontFamily: editorialFont,
     fontSize: 38,
     fontWeight: 'bold',
     color: colors.ink,

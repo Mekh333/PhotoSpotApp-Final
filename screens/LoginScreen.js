@@ -11,9 +11,10 @@ import {
   Platform,
   Alert,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../components/Design';
+import { colors, editorialFont } from '../components/Design';
 
 import { router } from 'expo-router';
 import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
@@ -71,6 +72,7 @@ export default function LoginScreen() {
           <Text style={styles.brandName}>PhotoSpot</Text>
         </View>
 
+        <Image source={require('../assets/spots/palm-beach.jpg')} style={styles.cover} accessible={false} />
         <Text style={styles.heading}>Welcome Back</Text>
         <Text style={styles.subtitle}>Your next great shot is waiting.</Text>
 
@@ -124,7 +126,7 @@ export default function LoginScreen() {
           disabled={!auth || busy}
           onPress={() => handleAccountAction()}
         >
-          {busy ? <ActivityIndicator color="#0F172A" /> : <Text style={styles.signInText}>Sign In</Text>}
+          {busy ? <ActivityIndicator color={colors.onAccent} /> : <Text style={styles.signInText}>Sign In</Text>}
         </TouchableOpacity>
 
         {!auth && <Text style={styles.subtitle}>Firebase is not configured. Set the project values and restart PhotoSpot.</Text>}
@@ -144,6 +146,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  cover: { width: '100%', height: 132, borderRadius: 22, backgroundColor: colors.secondary, marginBottom: 18 },
   container: {
     flex: 1,
     backgroundColor: colors.canvas,
@@ -166,7 +169,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.slate,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
@@ -180,6 +183,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     color: colors.ink,
+    fontFamily: editorialFont,
     fontSize: 34,
     fontWeight: 'bold',
     marginBottom: 6,
@@ -197,7 +201,7 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.slate,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 14,
@@ -217,19 +221,19 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   forgotText: {
-    color: colors.cyan,
+    color: colors.accent,
     fontSize: 14,
     fontWeight: '600',
   },
   signInButton: {
     minHeight: 52,
-    backgroundColor: colors.cyan,
+    backgroundColor: colors.accent,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   signInText: {
-    color: '#0F172A',
+    color: colors.onAccent,
     fontSize: 14,
     fontWeight: 'bold',
   },
@@ -245,7 +249,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   signupLink: {
-    color: colors.cyan,
+    color: colors.accent,
     fontSize: 14,
     fontWeight: 'bold',
   },

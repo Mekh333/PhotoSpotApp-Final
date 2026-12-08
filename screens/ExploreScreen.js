@@ -21,6 +21,6 @@ export default function ExploreScreen() {
     </View>
     <SaveFeedback />
     {results.length === 0 && <Text style={styles.body}>No matching spots found.</Text>}
-    {results.map((place) => <SpotCard key={place.id} place={place} />)}
+    {results.map((place) => <SpotCard key={place.id} place={place} large />)}
   </Page>;
 }

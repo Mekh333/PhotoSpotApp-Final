@@ -4,7 +4,7 @@ PhotoSpot is a mobile photography guide for Sydney and NSW, built for ITC502 Ass
 
 ## Features
 
-- Browse seven spots, including McMahons Point, the Blue Mountains, Dudley Page Reserve and Wedding Cake Rock.
+- Browse 19 photography spots across Sydney, the Royal National Park, the Blue Mountains and the NSW South Coast.
 - Search by name, area or category and filter the results.
 - Open Location Details for shooting ideas and directions, or switch to the regional map from Explore.
 - Capture a photo, flip the camera, pick a gallery image or retake from the preview.
@@ -70,5 +70,17 @@ Wikimedia Commons photographs were resized for the mobile bundle and may be crop
 - Bondi Beach by Rabin Tuladhar, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Bondi_Beach.jpg)
 - Audley Weir by Chris.sherlock2, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Audley_Weir,_Royal_National_Park.jpg)
 - Wendy Whiteley's garden by Sardaka, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Commons file](https://commons.wikimedia.org/wiki/File:(1)Wendy_Whiteleys_Garden_101.jpg)
+- Palm Beach by Kapitan1999, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Palm_Beach_from_the_Barrenjoey_Lighthouse.jpg)
+- Barrenjoey Lighthouse by FotoSleuth, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Barrenjoey_Lighthouse.jpg)
+- Mrs Macquarie's Chair by Mitch Ames, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Mrs_Macquarie's_Chair_2013.jpg)
+- Observatory Hill by Robert Linsdell, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). [Commons file](https://commons.wikimedia.org/wiki/File:View_from_Observatory_Hill%2C_Sydney_%28483410%29_%289443065214%29.jpg)
+- Kirribilli by Kgbo, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Sydney_Harbour_Bridge_seen_from_the_Kirribilli_Lookout%2C_Bradfield_Park%2C_Kirribilli%2C_NSW_07.jpg)
+- La Perouse by Adam.J.W.C., [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). [Commons file](https://commons.wikimedia.org/wiki/File:Bare_island_fort_La_Perouse.jpg)
+- Wattamolla Beach by Dicklyon, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Wattamolla_Beach_aerial.jpg)
+- Karloo Pools by Philip Terry Graham, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Karloo_Pool%2C_November_2015.jpg)
+- Figure Eight Pools by Chapman Brownlow, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Figure_Eight_Pool.jpg)
+- Wentworth Falls by Diliff, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Upper_Wentworth_Falls_3%2C_NSW%2C_Australia_-_Nov_2008.jpg)
+- Hanging Rock by Sardaka, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Hanging_Rock_Blue_Mountains.jpg)
+- Kiama Blowhole by Vuj606, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Commons file](https://commons.wikimedia.org/wiki/File:Kiama_Blowhole_in_Action.jpg)
 
 See [TESTING.md](TESTING.md) for validation results and [ASSESSMENT-CHECKLIST.md](ASSESSMENT-CHECKLIST.md) for submission status.

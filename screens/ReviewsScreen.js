@@ -11,7 +11,7 @@ export function Stars({ rating, size = 16 }) {
   return <View style={reviewStyles.stars} accessible accessibilityLabel={rating + ' out of 5'}>
     {[1, 2, 3, 4, 5].map((value) =>
       <Ionicons key={value} name={rating >= value ? 'star' : rating >= value - 0.5 ? 'star-half' : 'star-outline'}
-        size={size} color={colors.cyan} />)}
+        size={size} color={colors.accent} />)}
   </View>;
 }
 
@@ -43,7 +43,7 @@ export default function ReviewsScreen() {
     <Header title="Reviews" backTo={place ? '/spot/' + id : '/explore'} />
     {place ? <>
       <Text style={styles.sectionHeading}>{place.name}</Text>
-      {status === 'loading' && <ActivityIndicator accessibilityLabel="Loading reviews" color={colors.cyan} />}
+      {status === 'loading' && <ActivityIndicator accessibilityLabel="Loading reviews" color={colors.accent} />}
       {status === 'error' && <TextAction title="Could not load reviews. Retry" onPress={retry} />}
       {status === 'ready' && <>
         <View style={[styles.row, { gap: 18 }]}>

@@ -10,13 +10,13 @@ export default function TabLayout() {
   return (
     <Tabs screenOptions={({ route }) => ({
       headerShown: false,
-      tabBarActiveTintColor: colors.cyan,
+      tabBarActiveTintColor: colors.accent,
       tabBarInactiveTintColor: colors.muted,
-      tabBarStyle: { backgroundColor: colors.canvas, borderTopColor: colors.slate },
+      tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.secondary },
       tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
       tabBarIcon: ({ focused, color }) => route.name === 'camera' ? (
         <View style={styles.camera}>
-          <Ionicons name="camera-outline" size={22} color="#0F172A" />
+          <Ionicons name="camera-outline" size={22} color={colors.onAccent} />
         </View>
       ) : (
         <Ionicons name={icons[route.name] + (focused ? '' : '-outline')} size={22} color={color} />
@@ -32,5 +32,5 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
-  camera: { width: 34, height: 29, borderRadius: 13, backgroundColor: colors.cyan, alignItems: 'center', justifyContent: 'center' },
+  camera: { width: 48, height: 36, borderRadius: 18, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
 });

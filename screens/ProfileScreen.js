@@ -12,7 +12,7 @@ import { Button, Header, IconButton, Page, colors, styles } from '../components/
 
 function Setting({ icon, title, onPress, disabled }) {
   return <TouchableOpacity accessibilityRole="button" disabled={disabled} onPress={onPress} style={profileStyles.setting}>
-    <Ionicons name={icon} size={22} color={colors.cyan} />
+    <Ionicons name={icon} size={22} color={colors.accent} />
     <Text style={[styles.cardTitle, styles.fill]}>{title}</Text>
     <Ionicons name="chevron-forward" size={18} color={colors.muted} />
   </TouchableOpacity>;
@@ -89,7 +89,7 @@ export default function ProfileScreen() {
       )} />
     </View>
     <Button title="Log Out" icon="log-out-outline" secondary disabled={busy} onPress={() => accountAction(() => signOut(auth))} />
-    {busy && <ActivityIndicator color={colors.cyan} accessibilityLabel="Working on your account" />}
+    {busy && <ActivityIndicator color={colors.accent} accessibilityLabel="Working on your account" />}
     <Text style={styles.muted}>PhotoSpot 1.0</Text>
     </Page>
   </KeyboardAvoidingView>;
@@ -97,13 +97,13 @@ export default function ProfileScreen() {
 
 const profileStyles = StyleSheet.create({
   identity: { alignItems: 'center', gap: 9, marginBottom: 4 },
-  avatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.slate, borderColor: colors.border,
+  avatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.card, borderColor: colors.border,
     borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
-  initials: { color: colors.cyan, fontSize: 29, fontWeight: '800' },
-  stats: { flexDirection: 'row', borderRadius: 18, backgroundColor: colors.slate, padding: 6 },
+  initials: { color: colors.accent, fontSize: 29, fontWeight: '800' },
+  stats: { flexDirection: 'row', borderRadius: 18, backgroundColor: colors.card, padding: 6 },
   stat: { flex: 1, alignItems: 'center', padding: 10 },
-  number: { color: colors.cyan, fontSize: 28, fontWeight: '800' },
-  settings: { backgroundColor: colors.slate, borderRadius: 18, overflow: 'hidden', paddingVertical: 6 },
+  number: { color: colors.accent, fontSize: 28, fontWeight: '800' },
+  settings: { backgroundColor: colors.card, borderRadius: 18, overflow: 'hidden', paddingVertical: 6 },
   setting: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 14, minHeight: 49 },
-  nameInput: { backgroundColor: colors.dark, borderColor: colors.border, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12 },
+  nameInput: { backgroundColor: colors.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12 },
 });

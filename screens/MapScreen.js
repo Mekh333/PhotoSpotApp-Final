@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
-import { Button, Header, IconButton, Page, Search, SpotCard, colors, styles } from '../components/Design';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Button, Header, IconButton, Page, Search, SpotCard, TextAction, colors, styles } from '../components/Design';
 import { openDirections } from '../components/directions';
 import { categories, searchPlaces } from '../data/places';
 
@@ -11,9 +11,10 @@ const markerSize = 44;
 function markerPositions(spots, size) {
   const positions = [];
   spots.forEach((spot) => {
-    const x = size * (0.085 + (spot.longitude - 150.30) * 0.78);
-    const y = size * (0.19 + (-33.70 - spot.latitude) * 1.55);
-    const offsets = [[0, 0], [-48, 0], [0, -48], [0, 48], [-48, -48], [-48, 48], [-96, 0], [48, 0]];
+    const x = size * (0.12 + (spot.longitude - 150.28) * 0.72);
+    const y = size * (0.13 + (-33.57 - spot.latitude) * 0.68);
+    const offsets = [[0, 0], [-48, 0], [0, -48], [0, 48], [-48, -48], [-48, 48],
+      [48, 0], [48, -48], [48, 48], [-96, 0], [-96, -48], [-96, 48], [0, -96], [0, 96]];
     const candidates = offsets.map(([dx, dy]) => ({
       x: Math.min(size - markerSize / 2, Math.max(markerSize / 2, x + dx)),
       y: Math.min(size - markerSize / 2, Math.max(markerSize / 2, y + dy)),
@@ -45,7 +46,7 @@ export default function MapScreen() {
       {results.map((place) => <TouchableOpacity key={place.id} accessibilityRole="button"
         accessibilityState={{ selected: selected?.id === place.id }} style={[styles.panel, styles.row]}
         onPress={() => { setSelectedId(place.id); setShowList(false); }}>
-        <Ionicons name="location-outline" size={20} color={colors.cyan} />
+        <Ionicons name="location-outline" size={20} color={colors.accent} />
         <Text style={[styles.cardTitle, styles.fill]}>{place.name}</Text>
       </TouchableOpacity>)}
     </View> : <View style={mapStyles.map} onLayout={(event) => setSize(event.nativeEvent.layout.width)}>
@@ -62,30 +63,32 @@ export default function MapScreen() {
         return <TouchableOpacity key={spot.id} accessibilityRole="button" accessibilityLabel={spot.name}
           accessibilityState={{ selected: active }} onPress={() => setSelectedId(spot.id)}
           style={[mapStyles.marker, { left: x - markerSize / 2, top: y - markerSize / 2 }, active && mapStyles.activeMarker]}>
-          <Ionicons name="camera-outline" size={22} color={active ? colors.dark : colors.cyan} />
+          <Ionicons name="camera-outline" size={22} color={active ? colors.onAccent : colors.accent} />
         </TouchableOpacity>;
       })}
     </View>}
     {selected ? <View style={styles.panel}>
-      <SpotCard place={selected} bookmark={false} />
+      <SpotCard key={selected.id} place={selected} bookmark={false} />
+      {!!selected.warning && <TextAction title="Read access and safety advice" icon="warning-outline"
+        onPress={() => router.push('/spot/' + selected.id)} />}
       <Button title="Get Directions" icon="navigate-outline" onPress={() => openDirections(selected)} />
     </View> : <Text style={styles.body}>No matching spots found.</Text>}
   </Page>;
 }
 
 const mapStyles = StyleSheet.create({
-  map: { backgroundColor: '#233446', aspectRatio: 1, borderRadius: 18, overflow: 'hidden' },
+  map: { backgroundColor: '#E5DFD2', aspectRatio: 1, borderRadius: 18, overflow: 'hidden' },
   list: { gap: 8 },
-  ocean: { backgroundColor: '#113244', width: '39%', height: '120%', position: 'absolute', right: '-17%',
+  ocean: { backgroundColor: '#BCD3D2', width: '39%', height: '120%', position: 'absolute', right: '-17%',
     top: '-8%', borderTopLeftRadius: 80, borderBottomLeftRadius: 100, transform: [{ rotate: '12deg' }] },
-  park: { backgroundColor: '#274448', width: '23%', height: '23%', position: 'absolute', right: '21%', bottom: '9%',
+  park: { backgroundColor: '#C8D4BC', width: '23%', height: '23%', position: 'absolute', right: '21%', bottom: '9%',
     borderRadius: 28, transform: [{ rotate: '-13deg' }] },
-  road: { position: 'absolute', height: 2, backgroundColor: '#718398', opacity: 0.65 },
-  sydney: { position: 'absolute', right: '24%', top: '54%', color: colors.muted, fontSize: 12 },
-  compass: { position: 'absolute', right: 20, top: 12, color: colors.cyan, fontWeight: '800', textAlign: 'center' },
-  oceanLabel: { position: 'absolute', right: 8, bottom: '16%', color: colors.muted, fontSize: 10, textAlign: 'center' },
-  legend: { position: 'absolute', bottom: 10, left: 12, color: colors.muted, fontSize: 11 },
+  road: { position: 'absolute', height: 2, backgroundColor: '#AB9C83', opacity: 0.65 },
+  sydney: { position: 'absolute', right: '24%', top: '54%', color: colors.ink, fontSize: 12 },
+  compass: { position: 'absolute', right: 20, top: 12, color: colors.accent, fontWeight: '800', textAlign: 'center' },
+  oceanLabel: { position: 'absolute', right: 8, bottom: '16%', color: colors.ink, fontSize: 10, textAlign: 'center' },
+  legend: { position: 'absolute', bottom: 10, left: 12, color: colors.ink, fontSize: 11 },
   marker: { position: 'absolute', width: markerSize, height: markerSize, borderRadius: markerSize / 2,
-    backgroundColor: '#24374A', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.cyan },
-  activeMarker: { backgroundColor: colors.cyan, zIndex: 1 },
+    backgroundColor: '#FAF8F2', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.accent },
+  activeMarker: { backgroundColor: colors.accent, zIndex: 1 },
 });
