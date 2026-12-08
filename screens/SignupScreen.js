@@ -105,7 +105,7 @@ export default function SignupScreen() {
     >
 
       <ScrollView
-        contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }]}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]}
         keyboardShouldPersistTaps="handled"
       >
         {/* Header */}
@@ -250,9 +250,6 @@ export default function SignupScreen() {
             <Text style={styles.registerText}>{account ? 'Save Profile' : 'Register'}</Text>
           )}
         </TouchableOpacity>
-
-
-
         {/* Bottom Sign In */}
         <View style={styles.bottomContainer}>
           <Text style={styles.bottomText}>
@@ -284,13 +281,11 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
     maxWidth: 470,
-    paddingTop: 20,
-    paddingBottom: 28,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 32,
+    marginBottom: 22,
   },
   backButton: {
     marginRight: 18,
@@ -303,7 +298,7 @@ const styles = StyleSheet.create({
   brand: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 26,
+    marginBottom: 14,
   },
   logoCircle: {
     width: 48,
@@ -329,10 +324,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   subtitle: {
-    color: colors.muted,
+    color: colors.body,
     fontSize: 16,
-    lineHeight: 19,
-    marginBottom: 25,
+    lineHeight: 22,
+    marginBottom: 18,
   },
   label: {
     color: colors.muted,
@@ -348,7 +343,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     minHeight: 52,
     paddingHorizontal: 13,
-    marginBottom: 19,
+    marginBottom: 14,
   },
   input: {
     flex: 1,
@@ -360,7 +355,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 11,
     marginTop: -7,
-    marginBottom: 20,
+    marginBottom: 14,
   },
   registerButton: {
     backgroundColor: colors.accent,
@@ -374,20 +369,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
   },
-  terms: {
-    color: colors.muted,
-    fontSize: 11,
-    textAlign: 'center',
-    lineHeight: 17,
-    marginTop: 22,
-    paddingHorizontal: 10,
-  },
   bottomContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 'auto',
-    paddingTop: 18,
+    marginTop: 18,
   },
   bottomText: {
     color: colors.muted,
