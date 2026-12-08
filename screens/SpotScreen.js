@@ -26,7 +26,7 @@ export default function SpotScreen() {
     <Header title="Location Details" backTo="/explore" action={place &&
       <IconButton icon="share-social-outline" label="Share location" onPress={shareSpot} />} />
     {place ? <>
-      <SpotImage key={place.id} place={place} style={[styles.hero, { aspectRatio: 1.82 }]} />
+      <SpotImage key={place.id} place={place} style={styles.hero} />
       <View style={{ gap: 4 }}>
         <Text style={styles.category}>{place.category}</Text>
         <Text style={styles.heading}>{place.name}</Text>

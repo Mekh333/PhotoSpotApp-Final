@@ -3,20 +3,32 @@ import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } fr
 import { Ionicons } from '@expo/vector-icons';
 import { useSaved } from '../context/SavedContext';
 
-export function SpotImage({ place, style }) {
+const landscapeRatios = [3 / 2, 16 / 9];
+
+export function SpotImage({ place, style, landscape = false, accessible }) {
   const [failures, setFailures] = useState(0);
+  const asset = Image.resolveAssetSource(place.image);
+  const originalRatio = asset?.width && asset?.height ? asset.width / asset.height : 3 / 2;
+  // Use standard card proportions only when the crop removes at most 5% of the frame.
+  const cardRatio = landscape && landscapeRatios.find((ratio) =>
+    Math.min(ratio, originalRatio) / Math.max(ratio, originalRatio) >= 0.95
+  );
+  const frame = [styles.frame, style, { aspectRatio: cardRatio || originalRatio }];
+
   return failures > 1 ? (
-    <View style={[style, styles.placeholder]} accessibilityLabel="Photo unavailable">
+    <View style={[frame, styles.placeholder]} accessible={accessible} accessibilityLabel="Photo unavailable">
       <Ionicons name="image-outline" size={24} color="#65766A" />
     </View>
   ) : failures === 1 ? (
-    <View style={[style, styles.placeholder]}>
+    <View style={[frame, styles.placeholder]}>
       <Image source={require('../assets/splash-icon.png')} style={styles.fallback}
-        accessibilityLabel={place.name + ' photo unavailable'} onError={() => setFailures(2)} />
+        accessible={accessible} accessibilityLabel={place.name + ' photo unavailable'} onError={() => setFailures(2)} />
     </View>
   ) : (
-    <Image source={place.image} style={style} accessibilityLabel={place.name}
-      onError={() => setFailures(1)} />
+    <View style={frame}>
+      <Image source={place.image} style={styles.photo} resizeMode={cardRatio ? 'cover' : 'contain'}
+        accessible={accessible} accessibilityLabel={place.name} onError={() => setFailures(1)} />
+    </View>
   );
 }
 
@@ -32,6 +44,8 @@ export function SaveFeedback() {
 }
 
 const styles = StyleSheet.create({
+  frame: { width: '100%', overflow: 'hidden' },
+  photo: { width: '100%', height: '100%' },
   placeholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#E5DFD2' },
   fallback: { width: 48, height: 48, resizeMode: 'contain' },
   error: { color: '#8A382D', paddingVertical: 12 },

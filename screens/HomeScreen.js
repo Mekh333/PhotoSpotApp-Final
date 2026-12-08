@@ -34,7 +34,7 @@ export default function HomeScreen() {
     {!filtering && <TouchableOpacity accessibilityRole="button"
       accessibilityLabel={'Explore ' + hero.name} onPress={() => router.push('/spot/' + hero.id)}
       style={homeStyles.hero}>
-      <SpotImage place={hero} style={[styles.hero, homeStyles.photo]} />
+      <SpotImage place={hero} />
       <View style={homeStyles.caption}>
         <Text style={homeStyles.region}>{hero.location}</Text>
         <Text style={[styles.sectionHeading, homeStyles.name]}>{hero.name}</Text>
@@ -60,7 +60,6 @@ export default function HomeScreen() {
 
 const homeStyles = StyleSheet.create({
   hero: { borderRadius: 24, overflow: 'hidden', backgroundColor: colors.secondary },
-  photo: { aspectRatio: 1.17 },
   caption: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 18, backgroundColor: '#172D24DB' },
   region: { color: '#F3EFE5', fontSize: 13 },
   name: { color: colors.onAccent, fontSize: 30 },

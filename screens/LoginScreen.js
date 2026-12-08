@@ -11,16 +11,19 @@ import {
   Platform,
   Alert,
   ActivityIndicator,
-  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, editorialFont } from '../components/Design';
+import { SpotImage } from '../components/SpotTools';
+import { places } from '../data/places';
 
 import { router } from 'expo-router';
 import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { auth } from '../firebaseConfig';
 import { authMessage } from '../context/SessionContext';
+
+const coverPlace = places.find(({ id }) => id === '8');
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
@@ -72,7 +75,7 @@ export default function LoginScreen() {
           <Text style={styles.brandName}>PhotoSpot</Text>
         </View>
 
-        <Image source={require('../assets/spots/palm-beach.jpg')} style={styles.cover} accessible={false} />
+        <SpotImage place={coverPlace} style={styles.cover} accessible={false} />
         <Text style={styles.heading}>Welcome Back</Text>
         <Text style={styles.subtitle}>Your next great shot is waiting.</Text>
 
@@ -146,7 +149,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  cover: { width: '100%', height: 132, borderRadius: 22, backgroundColor: colors.secondary, marginBottom: 18 },
+  cover: { borderRadius: 22, backgroundColor: colors.secondary, marginBottom: 18 },
   container: {
     flex: 1,
     backgroundColor: colors.canvas,

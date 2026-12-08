@@ -98,7 +98,7 @@ export function SpotCard({ place, featured = false, large = false, bookmark = tr
   return <View style={[styles.card, immersive && styles.featuredCard]}>
     <TouchableOpacity style={[styles.cardLink, immersive && styles.featuredLink]} accessibilityRole="button"
       accessibilityLabel={'View ' + place.name} onPress={() => router.push('/spot/' + place.id)}>
-      <SpotImage key={place.id} place={place} style={immersive ? [styles.hero, featured && styles.featuredPhoto] : styles.thumb} />
+      <SpotImage key={place.id} place={place} landscape={immersive} style={immersive ? styles.hero : styles.thumb} />
       <View style={[styles.cardDetails, immersive && styles.featuredDetails]}>
         <Text style={styles.category}>{place.category}</Text>
         <Text style={immersive ? styles.sectionHeading : styles.cardTitle}>{place.name}</Text>
@@ -146,9 +146,8 @@ export const styles = StyleSheet.create({
   featuredCard: { padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'stretch' },
   cardLink: { flex: 1, flexDirection: 'row', gap: 12, alignItems: 'center' },
   featuredLink: { flex: 0, flexDirection: 'column', alignItems: 'stretch', gap: 0 },
-  thumb: { width: 79, height: 82, borderRadius: 16 },
-  hero: { width: '100%', aspectRatio: 1.65, borderRadius: 22 },
-  featuredPhoto: { aspectRatio: 1.28 },
+  thumb: { width: 79, borderRadius: 16 },
+  hero: { borderRadius: 22 },
   category: { color: colors.accent, fontSize: 11, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
   cardDetails: { flex: 1, gap: 4 },
   featuredDetails: { flex: 0, padding: 17 },
