@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { colors } from '../../../components/Design';
 
 const icons = { index: 'home', explore: 'compass', saved: 'bookmark', profile: 'person' };
 
@@ -9,9 +10,9 @@ export default function TabLayout() {
   return (
     <Tabs screenOptions={({ route }) => ({
       headerShown: false,
-      tabBarActiveTintColor: '#38BDF8',
-      tabBarInactiveTintColor: '#94A3B8',
-      tabBarStyle: { backgroundColor: '#0F172A', borderTopColor: '#1E293B' },
+      tabBarActiveTintColor: colors.cyan,
+      tabBarInactiveTintColor: colors.muted,
+      tabBarStyle: { backgroundColor: colors.canvas, borderTopColor: colors.slate },
       tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
       tabBarIcon: ({ focused, color }) => route.name === 'camera' ? (
         <View style={styles.camera}>
@@ -31,5 +32,5 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
-  camera: { width: 34, height: 29, borderRadius: 13, backgroundColor: '#38BDF8', alignItems: 'center', justifyContent: 'center' },
+  camera: { width: 34, height: 29, borderRadius: 13, backgroundColor: colors.cyan, alignItems: 'center', justifyContent: 'center' },
 });

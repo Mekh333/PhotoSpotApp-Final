@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { initializeApp, deleteApp } from 'firebase/app';
-import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth } from 'firebase/auth';
+import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth';
 import {
   collection, connectFirestoreEmulator, deleteDoc, doc, getDocFromServer,
-  getDocsFromServer, getFirestore, serverTimestamp, setDoc, terminate,
+  getDocsFromServer, getFirestore, runTransaction, serverTimestamp, setDoc, terminate,
 } from 'firebase/firestore';
 
 const projectId = 'demo-photospot';
@@ -33,6 +33,23 @@ try {
   const payload = (rating) => ({ rating, comment: 'Try the south end.', updatedAt: serverTimestamp() });
   const denied = { code: 'permission-denied' };
 
+  const profile = (db) => doc(db, 'users', user.uid);
+  const account = { displayName: 'Alice Example', email: user.email };
+  await runTransaction(alice.db, async (transaction) => {
+    transaction.set(profile(alice.db), account);
+  });
+  await updateProfile(user, { displayName: account.displayName });
+  await signOut(alice.auth);
+  assert.equal(alice.auth.currentUser, null);
+  const login = await signInWithEmailAndPassword(alice.auth, account.email, 'Pass-photo-502');
+  assert.equal(login.user.uid, user.uid);
+  assert.equal(login.user.displayName, account.displayName);
+  assert.deepEqual((await getDocFromServer(profile(alice.db))).data(), account);
+  await assert.rejects(getDocFromServer(profile(bob.db)), denied);
+  await assert.rejects(getDocFromServer(profile(guest.db)), denied);
+  await assert.rejects(setDoc(profile(bob.db), account), denied);
+  await assert.rejects(setDoc(profile(alice.db), { ...account, email: 'other@example.test' }), denied);
+
   await setDoc(bookmark(alice.db), { savedAt: serverTimestamp() });
   assert.equal((await getDocsFromServer(collection(alice.db, 'users', user.uid, 'saved'))).size, 1);
   await assert.rejects(getDocFromServer(bookmark(bob.db)), denied);
@@ -52,7 +69,24 @@ try {
   assert.equal((await getDocFromServer(review(alice.db))).data().rating, 5);
   await deleteDoc(review(alice.db));
   assert.equal((await getDocFromServer(review(alice.db))).exists(), false);
-  console.log('Passed Auth emulator signup, bookmark isolation, review validation and review ownership.');
+  for (const spotId of ['6', '7']) {
+    const ownBookmark = bookmark(alice.db, spotId);
+    const ownReview = (db) => doc(db, 'places', spotId, 'reviews', user.uid);
+    await setDoc(ownBookmark, { savedAt: serverTimestamp() });
+    await assert.rejects(getDocFromServer(bookmark(bob.db, spotId)), denied);
+    await assert.rejects(setDoc(bookmark(bob.db, spotId), { savedAt: serverTimestamp() }), denied);
+    await runTransaction(alice.db, async (transaction) => {
+      transaction.set(ownReview(alice.db), payload(5));
+    });
+    assert.equal((await getDocFromServer(ownReview(bob.db))).data().rating, 5);
+    await assert.rejects(setDoc(ownReview(bob.db), payload(4)), denied);
+    await runTransaction(alice.db, async (transaction) => {
+      transaction.delete(ownReview(alice.db));
+    });
+    assert.equal((await getDocFromServer(ownReview(alice.db))).exists(), false);
+    await deleteDoc(ownBookmark);
+  }
+  console.log('Passed Firebase signup, login, signout, profile isolation, bookmark isolation and review ownership for existing and new locations.');
 } finally {
   await Promise.all(clients.map(async ({ app, db }) => {
     await terminate(db);

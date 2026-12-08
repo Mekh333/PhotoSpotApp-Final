@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Stack, usePathname } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'react-native';
 import { SessionProvider, useSession } from '../../context/SessionContext';
 import { SavedProvider } from '../../context/SavedContext';
+import { ReviewsProvider } from '../../context/ReviewsContext';
+import { colors } from '../../components/Design';
 import SplashScreen from '../../screens/SplashScreen';
 
 function Routes() {
-  const { user, guest, ready, registering } = useSession();
-  const pathname = usePathname();
+  const { user, ready, registering } = useSession();
   const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
@@ -16,24 +17,29 @@ function Routes() {
   }, []);
 
   if (!ready || showSplash) return <SplashScreen />;
-  const accessible = Boolean((user && !registering) || guest);
+  const accessible = Boolean(user?.displayName && !registering);
+  const uid = accessible ? user.uid : undefined;
 
   return (
-    <SavedProvider key={accessible && user ? user.uid : 'guest'} uid={accessible ? user?.uid : undefined}>
-      <StatusBar barStyle={pathname === '/profile' ? 'dark-content' : 'light-content'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0F172A' } }}>
-        <Stack.Protected guard={!accessible}>
-          <Stack.Screen name="login" />
-          <Stack.Screen name="signup" />
-        </Stack.Protected>
-        <Stack.Protected guard={accessible}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="spot/[id]" options={{
-            title: 'Photo spot', headerShown: true, headerTintColor: '#F1F5F9',
-            headerStyle: { backgroundColor: '#0F172A' }, headerBackButtonDisplayMode: 'minimal',
-          }} />
-        </Stack.Protected>
-      </Stack>
+    <SavedProvider key={uid ?? 'signed-out'} uid={uid}>
+      <ReviewsProvider uid={uid}>
+        <StatusBar barStyle="light-content" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
+          <Stack.Protected guard={!user}>
+            <Stack.Screen name="login" />
+          </Stack.Protected>
+          <Stack.Protected guard={!accessible}>
+            <Stack.Screen name="signup" options={{ gestureEnabled: false }} />
+          </Stack.Protected>
+          <Stack.Protected guard={accessible}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="spot/[id]" />
+            <Stack.Screen name="map" />
+            <Stack.Screen name="reviews/[id]" />
+            <Stack.Screen name="write-review/[id]" />
+          </Stack.Protected>
+        </Stack>
+      </ReviewsProvider>
     </SavedProvider>
   );
 }
