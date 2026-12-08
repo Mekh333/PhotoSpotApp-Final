@@ -14,16 +14,12 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, editorialFont } from '../components/Design';
-import { SpotImage } from '../components/SpotTools';
-import { places } from '../data/places';
 
 import { router } from 'expo-router';
 import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { auth } from '../firebaseConfig';
 import { authMessage } from '../context/SessionContext';
-
-const coverPlace = places.find(({ id }) => id === '8');
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
@@ -65,7 +61,7 @@ export default function LoginScreen() {
     >
 
       <ScrollView
-        contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.brand}>
@@ -75,7 +71,6 @@ export default function LoginScreen() {
           <Text style={styles.brandName}>PhotoSpot</Text>
         </View>
 
-        <SpotImage place={coverPlace} style={styles.cover} accessible={false} />
         <Text style={styles.heading}>Welcome Back</Text>
         <Text style={styles.subtitle}>Your next great shot is waiting.</Text>
 
@@ -149,24 +144,22 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  cover: { borderRadius: 22, backgroundColor: colors.secondary, marginBottom: 18 },
   container: {
     flex: 1,
     backgroundColor: colors.canvas,
   },
   scrollContent: {
     flexGrow: 1,
+    justifyContent: 'center',
     paddingHorizontal: 24,
     alignSelf: 'center',
     width: '100%',
     maxWidth: 470,
-    paddingTop: 42,
-    paddingBottom: 28,
   },
   brand: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 34,
+    marginBottom: 14,
   },
   logoCircle: {
     width: 48,
@@ -187,14 +180,15 @@ const styles = StyleSheet.create({
   heading: {
     color: colors.ink,
     fontFamily: editorialFont,
-    fontSize: 34,
+    fontSize: 30,
     fontWeight: 'bold',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   subtitle: {
-    color: colors.muted,
+    color: colors.body,
     fontSize: 16,
-    marginBottom: 26,
+    lineHeight: 22,
+    marginBottom: 18,
   },
   label: {
     color: colors.muted,
@@ -210,7 +204,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     minHeight: 52,
     paddingHorizontal: 13,
-    marginBottom: 19,
+    marginBottom: 14,
   },
   input: {
     flex: 1,
@@ -220,8 +214,7 @@ const styles = StyleSheet.create({
   },
   forgotContainer: {
     alignItems: 'flex-end',
-    marginTop: -5,
-    marginBottom: 24,
+    marginBottom: 18,
   },
   forgotText: {
     color: colors.accent,
@@ -244,8 +237,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 'auto',
-    paddingTop: 24,
+    marginTop: 18,
   },
   bottomText: {
     color: colors.muted,
