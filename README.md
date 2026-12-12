@@ -50,14 +50,45 @@ The catalogue and photographs ship with the app. Firestore stores private accoun
 | `firebaseConfig.js` | Environment-based Firebase initialization |
 | `firestore.rules` and `firebase.json` | Firestore permissions and deployment configuration |
 
+
 ## Screenshots
 
-| Screen | Assessment capture |
+### Authentication and Onboarding
+
+| Splash Screen | Login | Sign Up |
+| --- | --- | --- |
+| ![Splash](screenshots/splash.png) | ![Login](screenshots/login.png) | ![Sign Up](screenshots/signup.png) |
+
+### Home and Location Discovery
+
+| Home | Explore | Search |
+| --- | --- | --- |
+| ![Home](screenshots/home.png) | ![Explore](screenshots/explore.png) | ![Search](screenshots/search.png) |
+
+### Location Details and Navigation
+
+| Location Details | Regional Map |
 | --- | --- |
-| Home and Explore | Add screenshots of featured spots and an active search |
-| Spot details | Add a screenshot showing the photo and actions |
-| Saved and Profile | Add screenshots showing a bookmark and profile settings |
-| Camera | Add a screenshot of the image preview on iPhone |
+| ![Details](screenshots/details.png) | ![Map](screenshots/map.png) |
+
+### Bookmarks and User Profile
+
+| Saved Locations | Profile |
+| --- | --- |
+| ![Saved](screenshots/saved.png) | ![Profile](screenshots/profile.png) |
+
+### Community Reviews
+
+| Reviews | Write Review Entry |
+| --- | --- |
+| ![Reviews](screenshots/reviews.png) | ![Write Review](screenshots/write-review.png) |
+
+### Camera Integration
+
+| Photo Preview |
+| --- |
+| ![Camera](screenshots/camera.png) |
+
 
 ## Photo credits
 
