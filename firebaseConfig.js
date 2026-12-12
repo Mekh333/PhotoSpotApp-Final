@@ -5,14 +5,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 const config = {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
-  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY?.trim(),
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim(),
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID?.trim(),
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID?.trim(),
 };
 
 const app = Object.values(config).every(Boolean)
-  ? (getApps().length ? getApp() : initializeApp(config))
+  ? (getApps().length ? getApp() : initializeApp({
+    ...config,
+    storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET?.trim() || undefined,
+    messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID?.trim() || undefined,
+  }))
   : null;
 
 function createAuth() {
