@@ -1,411 +1,66 @@
-
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
-
-import { Ionicons } from '@expo/vector-icons';
-import { useSaved } from '../context/SavedContext';
-
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
-import { categories, searchPlaces } from '../data/places';
-import { SpotImage, SaveFeedback } from '../components/SpotTools';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { categories, places, searchPlaces } from '../data/places';
+import { useSession } from '../context/SessionContext';
+import { Chips, IconButton, Page, Search, SpotCard, TextAction, colors, styles } from '../components/Design';
+import { SaveFeedback, SpotImage } from '../components/SpotTools';
+
+const hero = places.find(({ id }) => id === '8');
+const featured = places.filter(({ id }) => ['2', '7'].includes(id));
+const nearby = places.filter(({ id }) => ['6', '10', '11', '12'].includes(id));
+const highlights = new Set([...featured, ...nearby, hero].map(({ id }) => id));
 
 export default function HomeScreen() {
+  const { user } = useSession();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
+  const results = searchPlaces(search, category);
+  const filtering = Boolean(search.trim()) || category !== 'All';
+  const hours = new Date().getHours();
+  const greeting = hours < 12 ? 'Good morning' : hours < 18 ? 'Good afternoon' : 'Good evening';
 
-  const { toggleSaved, isSaved, loading, error } = useSaved();
-
-  const filteredPlaces = searchPlaces(search, category);
-
-  return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.header}>
-          <View style={styles.brand}>
-            <View style={styles.logo}>
-              <Ionicons
-                name="camera-outline"
-                size={22}
-                color="#38BDF8"
-              />
-            </View>
-
-            <Text style={styles.brandText}>
-              PhotoSpot
-            </Text>
-          </View>
-
-          <TouchableOpacity
-            style={styles.profileIcon}
-            onPress={() => router.navigate('/profile')}
-          >
-            <Ionicons
-              name="person-outline"
-              size={22}
-              color="#F1F5F9"
-            />
-          </TouchableOpacity>
-        </View>
-
-        <Text style={styles.heading}>
-          Explore Photo Spots
-        </Text>
-
-        <Text style={styles.subtitle}>
-          Discover beautiful places for your next shot.
-        </Text>
-
-        <View style={styles.searchBox}>
-          <Ionicons
-            name="search-outline"
-            size={21}
-            color="#94A3B8"
-          />
-
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search locations..."
-            placeholderTextColor="#94A3B8"
-            value={search}
-            onChangeText={setSearch}
-          />
-        </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categories}
-        >
-          {categories.map((item) => (
-            <TouchableOpacity
-              key={item}
-              style={[
-                styles.categoryButton,
-                category === item && styles.activeCategory,
-              ]}
-              onPress={() => setCategory(item)}
-            >
-              <Text
-                style={[
-                  styles.categoryText,
-                  category === item && styles.activeCategoryText,
-                ]}
-              >
-                {item}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>
-            Featured Spots
-          </Text>
-
-          <TouchableOpacity
-            onPress={() => router.navigate('/explore')}
-          >
-            <Text style={styles.seeAll}>
-              See All
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <SaveFeedback />
-        {filteredPlaces.length === 0 ? (
-          <View style={styles.empty}>
-            <Ionicons
-              name="search-outline"
-              size={40}
-              color="#94A3B8"
-            />
-            <Text style={styles.emptyText}>
-              No matching spots found.
-            </Text>
-          </View>
-        ) : (
-          filteredPlaces.map((place) => (
-            <View key={place.id} style={styles.card}>
-              <View style={styles.imageContainer}>
-                <SpotImage place={place} style={styles.image} />
-
-                <TouchableOpacity
-                  style={styles.bookmark}
-                  accessibilityRole="button"
-                  accessibilityLabel={(isSaved(place.id) ? 'Remove bookmark for ' : 'Save ') + place.name}
-                  disabled={loading || Boolean(error)}
-                  onPress={() => toggleSaved(place)}
-                >
-                  <Ionicons
-                    name={
-                      isSaved(place.id)
-                        ? 'bookmark'
-                        : 'bookmark-outline'
-                    }
-                    size={22}
-                    color={
-                      isSaved(place.id)
-                        ? '#38BDF8'
-                        : '#FFFFFF'
-                    }
-                  />
-                </TouchableOpacity>
-              </View>
-
-              <View style={styles.cardContent}>
-                <View style={styles.cardTitleRow}>
-                  <Text style={styles.placeName}>
-                    {place.name}
-                  </Text>
-
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>
-                      {place.category}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.locationRow}>
-                  <Ionicons
-                    name="location-outline"
-                    size={16}
-                    color="#94A3B8"
-                  />
-
-                  <Text style={styles.locationText}>
-                    {place.location}
-                  </Text>
-                </View>
-
-                <TouchableOpacity
-                  style={styles.detailsButton}
-                  onPress={() => router.push('/spot/' + place.id)}
-                >
-                  <Text style={styles.detailsText}>
-                    View Details
-                  </Text>
-
-                  <Ionicons
-                    name="arrow-forward"
-                    size={17}
-                    color="#38BDF8"
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
-          ))
-        )}
-      </ScrollView>
-    </SafeAreaView>
-  );
+  return <Page tab>
+    <View style={styles.spread}>
+      <View style={styles.fill}>
+        <Text style={styles.body}>{greeting}, {user.displayName.trim().split(/\s+/)[0]}</Text>
+        <Text accessibilityRole="header" style={styles.heading}>Find your next perspective.</Text>
+        <Text style={styles.body}>Explore. Capture. Remember.</Text>
+      </View>
+      <IconButton icon="camera-outline" label="Open camera" color={colors.ink}
+        style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.card }}
+        onPress={() => router.navigate('/camera')} />
+    </View>
+    {!filtering && <TouchableOpacity accessibilityRole="button"
+      accessibilityLabel={'Explore ' + hero.name} onPress={() => router.push('/spot/' + hero.id)}
+      style={homeStyles.hero}>
+      <SpotImage place={hero} />
+      <View style={homeStyles.caption}>
+        <Text style={homeStyles.region}>{hero.location}</Text>
+        <Text style={[styles.sectionHeading, homeStyles.name]}>{hero.name}</Text>
+      </View>
+    </TouchableOpacity>}
+    <Search placeholder="Search locations..." value={search} onChangeText={setSearch} />
+    <Chips options={categories} value={category} onChange={setCategory} />
+    <View style={styles.spread}>
+      <Text style={styles.sectionHeading}>{filtering ? 'Matching spots' : 'Featured destinations'}</Text>
+      <TextAction title="View all" onPress={() => router.navigate('/explore')} />
+    </View>
+    <SaveFeedback />
+    {results.length === 0 && <Text style={styles.body}>No matching spots found.</Text>}
+    {filtering ? results.map((place) => <SpotCard key={place.id} place={place} />) : <>
+      {featured.map((place) => <SpotCard key={place.id} place={place} featured />)}
+      <Text accessibilityRole="header" style={styles.sectionHeading}>Nearby in Sydney</Text>
+      {nearby.map((place) => <SpotCard key={place.id} place={place} />)}
+      <Text accessibilityRole="header" style={styles.sectionHeading}>More photography spots</Text>
+      {results.filter((place) => !highlights.has(place.id)).map((place) => <SpotCard key={place.id} place={place} />)}
+    </>}
+  </Page>;
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#0F172A',
-  },
-  content: {
-    paddingHorizontal: 20,
-    paddingTop: 24,
-    width: '100%',
-    maxWidth: 720,
-    alignSelf: 'center',
-    paddingBottom: 35,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 30,
-  },
-  brand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  logo: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#1E293B',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandText: {
-    color: '#F1F5F9',
-    fontSize: 21,
-    fontWeight: 'bold',
-  },
-  profileIcon: {
-    backgroundColor: '#1E293B',
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  heading: {
-    color: '#F1F5F9',
-    fontSize: 27,
-    fontWeight: 'bold',
-    marginBottom: 8,
-  },
-  subtitle: {
-    color: '#94A3B8',
-    fontSize: 14,
-    marginBottom: 25,
-  },
-  searchBox: {
-    backgroundColor: '#1E293B',
-    borderRadius: 13,
-    height: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 15,
-    borderWidth: 1,
-    borderColor: '#334155',
-    marginBottom: 23,
-  },
-  searchInput: {
-    flex: 1,
-    color: '#F1F5F9',
-    marginLeft: 12,
-    fontSize: 14,
-  },
-  categories: {
-    gap: 10,
-    paddingBottom: 28,
-  },
-  categoryButton: {
-    backgroundColor: '#1E293B',
-    borderRadius: 22,
-    paddingHorizontal: 18,
-    paddingVertical: 11,
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  activeCategory: {
-    backgroundColor: '#38BDF8',
-    borderColor: '#38BDF8',
-  },
-  categoryText: {
-    color: '#CBD5E1',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  activeCategoryText: {
-    color: '#0F172A',
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 17,
-  },
-  sectionTitle: {
-    color: '#F1F5F9',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  seeAll: {
-    color: '#38BDF8',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  card: {
-    backgroundColor: '#1E293B',
-    borderRadius: 16,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#334155',
-    marginBottom: 20,
-  },
-  imageContainer: {
-    height: 175,
-    position: 'relative',
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-  },
-  bookmark: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    backgroundColor: 'rgba(15,23,42,0.85)',
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardContent: {
-    padding: 16,
-  },
-  cardTitleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 11,
-  },
-  placeName: {
-    color: '#F1F5F9',
-    fontSize: 18,
-    fontWeight: 'bold',
-    flexShrink: 1,
-  },
-  badge: {
-    backgroundColor: '#334155',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    marginLeft: 8,
-  },
-  badgeText: {
-    color: '#CBD5E1',
-    fontSize: 11,
-  },
-  locationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  locationText: {
-    color: '#94A3B8',
-    fontSize: 13,
-  },
-  detailsButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 18,
-  },
-  detailsText: {
-    color: '#38BDF8',
-    fontSize: 13,
-    fontWeight: 'bold',
-  },
-  empty: {
-    alignItems: 'center',
-    paddingVertical: 60,
-    gap: 12,
-  },
-  emptyText: {
-    color: '#94A3B8',
-    fontSize: 14,
-  },
+const homeStyles = StyleSheet.create({
+  hero: { borderRadius: 24, overflow: 'hidden', backgroundColor: colors.secondary },
+  caption: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 18, backgroundColor: '#172D24DB' },
+  region: { color: '#F3EFE5', fontSize: 13 },
+  name: { color: colors.onAccent, fontSize: 30 },
 });

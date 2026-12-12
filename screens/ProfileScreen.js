@@ -1,34 +1,37 @@
 import React, { useState } from 'react';
-import {
-  Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
-} from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { sendPasswordResetEmail, signOut, updateProfile } from 'firebase/auth';
+import { sendPasswordResetEmail, signOut } from 'firebase/auth';
 import { auth } from '../firebaseConfig';
 import { authMessage, useSession } from '../context/SessionContext';
+import { saveUserProfile } from '../context/userProfile';
 import { useSaved } from '../context/SavedContext';
-import { places } from '../data/places';
+import { useReviewCount } from '../context/ReviewsContext';
+import { Button, Header, IconButton, Page, colors, styles } from '../components/Design';
 
-function MenuItem({ icon, label, onPress, disabled }) {
-  return (
-    <TouchableOpacity accessibilityRole="button" style={styles.menuItem} disabled={disabled} onPress={onPress}>
-      <Ionicons name={icon} size={22} color="#0891B2" />
-      <Text style={styles.menuText}>{label}</Text>
-      <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
-    </TouchableOpacity>
-  );
+function Setting({ icon, title, onPress, disabled }) {
+  return <TouchableOpacity accessibilityRole="button" disabled={disabled} onPress={onPress} style={profileStyles.setting}>
+    <Ionicons name={icon} size={22} color={colors.accent} />
+    <Text style={[styles.cardTitle, styles.fill]}>{title}</Text>
+    <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+  </TouchableOpacity>;
 }
 
 export default function ProfileScreen() {
-  const { user, setGuest } = useSession();
+  const { user } = useSession();
   const { savedPlaces, loading, error } = useSaved();
-  const [name, setName] = useState(user?.displayName || '');
+  const reviewCount = useReviewCount(user.uid);
+  const [name, setName] = useState(user.displayName || '');
+  const [displayName, setDisplayName] = useState(user.displayName || 'PhotoSpot member');
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [displayName, setDisplayName] = useState(user?.displayName);
+  const initials = displayName.split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join('').toUpperCase();
 
+  function editName() {
+    setName(displayName);
+    setEditing(true);
+  }
 
   async function accountAction(action) {
     if (busy) return;
@@ -42,193 +45,65 @@ export default function ProfileScreen() {
     }
   }
 
-  return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: 20, paddingBottom: 28, width: '100%', maxWidth: 720, alignSelf: 'center' }]}
-        keyboardShouldPersistTaps="handled">
-        <Text style={styles.heading}>My Profile</Text>
-        <Text style={styles.subtitle}>Your account and favourite photography spots</Text>
-
-        <View style={styles.profileCard}>
-          <View style={styles.avatar}><Ionicons name="person" size={42} color="#FFFFFF" /></View>
-          <Text style={styles.name}>{user ? displayName || 'PhotoSpot member' : 'Guest explorer'}</Text>
-          <Text style={styles.member}>{user?.email || 'Bookmarks are stored on this device.'}</Text>
+  return <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <Page tab>
+    <Header title="Profile" action={<IconButton icon="create-outline" label="Edit account details" onPress={editName} disabled={busy} />} />
+    <View style={profileStyles.identity}>
+      <View style={profileStyles.avatar}><Text style={profileStyles.initials}>{initials}</Text></View>
+      <Text style={styles.sectionHeading}>{displayName}</Text>
+      <Text style={styles.body}>{user.email}</Text>
+    </View>
+    <View style={profileStyles.stats}>
+      <TouchableOpacity accessibilityRole="button" onPress={() => router.navigate('/saved')} style={profileStyles.stat}>
+        <Text style={profileStyles.number}>{loading || error ? '—' : savedPlaces.length}</Text>
+        <Text style={styles.muted}>Saved</Text>
+      </TouchableOpacity>
+      <View style={profileStyles.stat}>
+        <Text style={profileStyles.number}>{reviewCount ?? '—'}</Text>
+        <Text style={styles.muted}>Reviews</Text>
+      </View>
+    </View>
+    <Text style={styles.sectionHeading}>Settings</Text>
+    <View style={profileStyles.settings}>
+      <Setting icon="person-outline" title="Account details" onPress={editName} disabled={busy} />
+      {editing && <View style={styles.panel}>
+        <Text style={styles.cardTitle}>Display name</Text>
+        <TextInput accessibilityLabel="Display name" style={[styles.input, profileStyles.nameInput]} value={name}
+          onChangeText={setName} autoCapitalize="words" maxLength={80} editable={!busy} />
+        <View style={styles.row}>
+          <Button title="Cancel" secondary onPress={() => setEditing(false)} disabled={busy} />
+          <Button title="Save name" style={styles.fill} disabled={busy || !name.trim()} onPress={() => accountAction(async () => {
+            await saveUserProfile(user, name.trim());
+            setDisplayName(name.trim());
+            setEditing(false);
+          })} />
         </View>
-
-        <View style={styles.statsCard}>
-          <TouchableOpacity style={styles.stat} accessibilityRole="button" onPress={() => router.navigate('/explore')}>
-            <Ionicons name="compass-outline" size={25} color="#0891B2" />
-            <Text style={styles.statValue}>{places.length}</Text>
-            <Text style={styles.statLabel}>Discover spots</Text>
-          </TouchableOpacity>
-          <View style={styles.statDivider} />
-          <TouchableOpacity style={styles.stat} accessibilityRole="button" onPress={() => router.navigate('/saved')}>
-            <Ionicons name="bookmark-outline" size={25} color="#0891B2" />
-            <Text style={styles.statValue}>{loading || error ? '—' : savedPlaces.length}</Text>
-            <Text style={styles.statLabel}>Saved spots</Text>
-          </TouchableOpacity>
-        </View>
-
-        <Text style={styles.sectionTitle}>Account</Text>
-        {user ? (
-          <>
-            {editing ? (
-              <View>
-                <TextInput style={styles.menuItem} accessibilityLabel="Display name" placeholder="Display name"
-                  value={name} onChangeText={setName} autoCapitalize="words" maxLength={80} editable={!busy} />
-                <MenuItem icon="checkmark-outline" label={busy ? 'Saving…' : 'Save display name'}
-                  disabled={busy || !name.trim()} onPress={() => accountAction(async () => {
-                    await updateProfile(user, { displayName: name.trim() });
-                    setDisplayName(name.trim());
-                    setEditing(false);
-                  })} />
-                <MenuItem icon="close-outline" label="Cancel" disabled={busy} onPress={() => setEditing(false)} />
-              </View>
-            ) : (
-              <MenuItem icon="person-outline" label="Edit display name" disabled={busy}
-                onPress={() => { setName(displayName || ''); setEditing(true); }} />
-            )}
-            <MenuItem icon="key-outline" label="Send password reset email" disabled={busy || !user.email}
-              onPress={() => accountAction(async () => {
-                await sendPasswordResetEmail(auth, user.email);
-                Alert.alert('Check your email', 'Follow the reset link to change your password.');
-              })} />
-            <MenuItem icon="log-out-outline" label="Sign out" disabled={busy}
-              onPress={() => accountAction(() => signOut(auth))} />
-          </>
-        ) : (
-          <MenuItem icon="log-in-outline" label={auth ? 'Go to sign in' : 'Return to welcome screen'}
-            onPress={() => setGuest(false)} />
-        )}
-
-        <Text style={styles.sectionTitle}>More</Text>
-        <MenuItem icon="help-circle-outline" label="Help & Support" onPress={() => Alert.alert(
-          'Using PhotoSpot', 'Search in Explore, open a spot for directions, and use the bookmark to save it. The Camera tab also opens your photo library.'
-        )} />
-        <MenuItem icon="information-circle-outline" label="About PhotoSpot" onPress={() => Alert.alert(
-          'About PhotoSpot', 'PhotoSpot v1.0 · ITC502 Assessment 3\nDiscover, capture and save photography locations around Sydney and NSW.'
-        )} />
-      </ScrollView>
-    </SafeAreaView>
-  );
+      </View>}
+      <Setting icon="shield-checkmark-outline" title="Reset password" disabled={busy || !user.email}
+        onPress={() => accountAction(async () => {
+          await sendPasswordResetEmail(auth, user.email);
+          Alert.alert('Check your email', 'Follow the reset link to change your password.');
+        })} />
+      <Setting icon="help-circle-outline" title="Help & about" onPress={() => Alert.alert(
+        'About PhotoSpot', 'Discover photography locations around Sydney and NSW. Save spots to your account, or use Camera to capture or preview your photos.'
+      )} />
+    </View>
+    <Button title="Log Out" icon="log-out-outline" secondary disabled={busy} onPress={() => accountAction(() => signOut(auth))} />
+    {busy && <ActivityIndicator color={colors.accent} accessibilityLabel="Working on your account" />}
+    <Text style={styles.muted}>PhotoSpot 1.0</Text>
+    </Page>
+  </KeyboardAvoidingView>;
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F4F8FB',
-  },
-  content: {
-    padding: 20,
-    paddingTop: 45,
-    paddingBottom: 110,
-  },
-  heading: {
-    fontSize: 29,
-    fontWeight: '800',
-    color: '#14263D',
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#64748B',
-    marginTop: 5,
-    marginBottom: 24,
-  },
-  profileCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 28,
-    alignItems: 'center',
-    elevation: 3,
-    marginBottom: 18,
-  },
-  avatar: {
-    width: 85,
-    height: 85,
-    borderRadius: 43,
-    backgroundColor: '#0891B2',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 15,
-  },
-  name: {
-    fontSize: 21,
-    fontWeight: '800',
-    color: '#14263D',
-  },
-  member: {
-    fontSize: 13,
-    color: '#64748B',
-    marginTop: 5,
-  },
-  memberBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#E0F7FC',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    marginTop: 16,
-  },
-  memberBadgeText: {
-    color: '#0891B2',
-    fontWeight: '700',
-    fontSize: 12,
-  },
-  statsCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 25,
-  },
-  stat: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 6,
-  },
-  statDivider: {
-    width: 1,
-    height: 50,
-    backgroundColor: '#E2E8F0',
-  },
-  statValue: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#14263D',
-  },
-  statLabel: {
-    fontSize: 12,
-    color: '#64748B',
-  },
-  sectionTitle: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#14263D',
-    marginBottom: 12,
-    marginTop: 4,
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 17,
-    borderRadius: 15,
-    marginBottom: 10,
-    gap: 14,
-  },
-  menuText: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#334155',
-  },
-  footer: {
-    textAlign: 'center',
-    color: '#94A3B8',
-    fontSize: 12,
-    marginTop: 24,
-  },
+const profileStyles = StyleSheet.create({
+  identity: { alignItems: 'center', gap: 9, marginBottom: 4 },
+  avatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.card, borderColor: colors.border,
+    borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
+  initials: { color: colors.accent, fontSize: 29, fontWeight: '800' },
+  stats: { flexDirection: 'row', borderRadius: 18, backgroundColor: colors.card, padding: 6 },
+  stat: { flex: 1, alignItems: 'center', padding: 10 },
+  number: { color: colors.accent, fontSize: 28, fontWeight: '800' },
+  settings: { backgroundColor: colors.card, borderRadius: 18, overflow: 'hidden', paddingVertical: 6 },
+  setting: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 14, minHeight: 49 },
+  nameInput: { backgroundColor: colors.secondary, borderColor: colors.border, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12 },
 });

@@ -27,10 +27,10 @@ npx --yes firebase-tools@14.27.0 emulators:exec --only auth,firestore --project 
 
 | Case | Steps | Expected result |
 | --- | --- | --- |
-| iPhone launch and navigation | Scan the Metro QR code with an iPhone. Continue as guest and visit all five tabs. Open a spot and return. | Expo Go opens the app. Each tab and the back action work, with readable content inside the safe area. |
+| iPhone launch and navigation | Scan the Metro QR code with an iPhone. Sign in and visit all five tabs. Open a spot, switch to Map or Reviews, and go back. | Expo Go opens the app. Tab order and back navigation work, with the selected spot preserved. |
 | Search and photos | Search for `Bondi`, choose Nature, clear the query, then open the Secret Garden. | Results reflect both filters. The empty state appears for incompatible filters. The correct photograph and credit appear on the details screen. |
 | Map handoff | Open Directions from an iPhone, return to the app, and repeat on Android if available. | Apple Maps or Google Maps opens with the intended destination and the app resumes the spot screen. |
-| Guest bookmarks | Save a spot from Home, verify its state in Explore and Saved, force-close the app, reopen as guest, then remove it. | The bookmark persists across restart and removal updates every screen. |
+| Saved spots | Bookmark two spots, check Recently saved and Name A–Z, relaunch Expo Go and remove one bookmark. | Both sort orders work, sign-in and bookmarks are restored, and removal updates all screens. |
 | Camera regression | Grant camera access, capture a photo, retake, switch to the other camera and capture again. Pick a gallery image, then cancel a second picker. | Both cameras capture and preview. Retake restores the camera. Gallery selection opens in preview and cancel keeps the prior state. |
 | Camera permission denied | Deny access and try selecting from the gallery. | The permission screen offers a gallery option. |
 | Live authentication | Configure Firebase and create a test account. Sign out, try invalid credentials, sign in and request a password reset. | Navigation follows authentication state, invalid credentials show an error and the reset email arrives. |

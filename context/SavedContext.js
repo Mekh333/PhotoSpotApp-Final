@@ -30,7 +30,11 @@ export function SavedProvider({ children, uid }) {
 
     if (uid) {
       const unsubscribe = onSnapshot(collection(db, 'users', uid, 'saved'), (snapshot) => {
-        loaded(snapshot.docs.map((item) => item.id));
+        const byRecentSave = snapshot.docs.map((item) => ({
+          id: item.id,
+          savedAt: item.data({ serverTimestamps: 'estimate' }).savedAt?.toMillis() ?? 0,
+        })).sort((a, b) => b.savedAt - a.savedAt);
+        loaded(byRecentSave.map((item) => item.id));
       }, failed);
       return () => { active = false; unsubscribe(); };
     }
@@ -69,7 +73,7 @@ export function SavedProvider({ children, uid }) {
 
   return (
     <SavedContext.Provider value={{
-      savedPlaces: places.filter((place) => isSaved(place.id)), isSaved, toggleSaved,
+      savedPlaces: ids.map((id) => places.find((place) => place.id === id)).filter(Boolean), isSaved, toggleSaved,
       loading, error, retry: () => {
         setLoading(true);
         setError('');

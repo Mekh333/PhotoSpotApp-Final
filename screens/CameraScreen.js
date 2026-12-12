@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  StatusBar,
 } from 'react-native';
 
 import {
@@ -17,18 +18,24 @@ import {
 
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
+import { IconButton } from '../components/Design';
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+const colors = { canvas: '#000000', slate: '#1C2636', ink: '#F5F8FC', muted: '#AABACD', cyan: '#34B9E9' };
 
 export default function CameraScreen() {
   const cameraRef = useRef(null);
   const isFocused = useIsFocused();
+  const statusBar = isFocused && <StatusBar barStyle="light-content" />;
 
   const [permission, requestPermission] =
     useCameraPermissions();
 
   const [facing, setFacing] = useState('back');
   const [photo, setPhoto] = useState(null);
+  const [lastCapture, setLastCapture] = useState(null);
+  const [flash, setFlash] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
   const [capturing, setCapturing] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -50,6 +57,7 @@ export default function CameraScreen() {
       });
 
       if (picture?.uri) {
+        setLastCapture(picture.uri);
         setPhoto(picture.uri);
         setCameraReady(false);
       } else {
@@ -107,7 +115,8 @@ export default function CameraScreen() {
   if (!permission) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#38BDF8" />
+        {statusBar}
+        <ActivityIndicator size="large" color={colors.cyan} />
         <Text style={styles.message}>
           Checking camera permission...
         </Text>
@@ -119,6 +128,7 @@ export default function CameraScreen() {
   if (photo) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
+        {statusBar}
         <Text style={styles.heading}>Photo Preview</Text>
 
         <Text style={styles.subtitle}>
@@ -170,10 +180,11 @@ export default function CameraScreen() {
   if (!permission.granted) {
     return (
       <View style={styles.center}>
+        {statusBar}
         <Ionicons
           name="camera-outline"
           size={65}
-          color="#38BDF8"
+          color={colors.cyan}
         />
 
         <Text style={styles.heading}>
@@ -209,14 +220,14 @@ export default function CameraScreen() {
   // Main camera interface
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      {statusBar}
 
-      <Text style={styles.heading}>
-        PhotoSpot Camera
-      </Text>
-
-      <Text style={styles.subtitle}>
-        Capture your favourite photography moments.
-      </Text>
+      <View style={styles.cameraHeader}>
+        <Text accessibilityRole="header" style={styles.heading}>Camera</Text>
+        {facing === 'back' && <IconButton icon={flash ? 'flash-outline' : 'flash-off-outline'}
+          label={flash ? 'Turn flash off' : 'Turn flash on'} color={colors.cyan} disabled={capturing || picking}
+          onPress={() => setFlash((value) => !value)} />}
+      </View>
 
       <View style={styles.cameraContainer}>
         {isFocused && (
@@ -226,6 +237,7 @@ export default function CameraScreen() {
             style={styles.camera}
             facing={facing}
             mode="picture"
+            flash={facing === 'back' && flash ? 'on' : 'off'}
             onCameraReady={() => setCameraReady(true)}
             onMountError={(error) => {
               setCameraReady(false);
@@ -237,7 +249,14 @@ export default function CameraScreen() {
             }}
           />
         )}
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <View style={[styles.gridLine, { left: '33.33%', width: 1, height: '100%' }]} />
+          <View style={[styles.gridLine, { left: '66.67%', width: 1, height: '100%' }]} />
+          <View style={[styles.gridLine, { top: '33.33%', height: 1, width: '100%' }]} />
+          <View style={[styles.gridLine, { top: '66.67%', height: 1, width: '100%' }]} />
+        </View>
       </View>
+      <Text style={styles.photoMode}>PHOTO</Text>
 
       {/* Controls are outside CameraView */}
       <View style={styles.cameraControls}>
@@ -265,6 +284,8 @@ export default function CameraScreen() {
             (!cameraReady || capturing || picking) &&
               styles.disabledButton,
           ]}
+          accessibilityRole="button"
+          accessibilityLabel="Take photo"
           onPress={takePhoto}
           disabled={!cameraReady || capturing || picking}
         >
@@ -278,6 +299,8 @@ export default function CameraScreen() {
         {/* Flip camera button */}
         <TouchableOpacity
           style={styles.controlItem}
+          accessibilityRole="button"
+          accessibilityLabel="Flip camera"
           onPress={flipCamera}
           disabled={capturing || picking}
         >
@@ -293,6 +316,12 @@ export default function CameraScreen() {
 
       </View>
 
+      {!!lastCapture && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open last capture"
+        style={styles.lastCapture} onPress={() => setPhoto(lastCapture)} disabled={capturing || picking}>
+        <Image source={{ uri: lastCapture }} style={styles.lastThumbnail} />
+        <Text style={styles.lastTitle}>Last capture</Text>
+        <Ionicons name="chevron-forward" size={19} color={colors.muted} />
+      </TouchableOpacity>}
       <Text style={styles.status}>
         {capturing
           ? 'Capturing photo...'
@@ -308,34 +337,46 @@ export default function CameraScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0F172A',
-    padding: 16,
+    backgroundColor: colors.canvas,
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 8,
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
   },
   center: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    backgroundColor: colors.canvas,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 25,
     gap: 15,
   },
   heading: {
-    color: '#F1F5F9',
-    fontSize: 24,
+    color: colors.ink,
+    fontSize: 31,
     fontWeight: 'bold',
-    marginBottom: 8,
+    marginBottom: 0,
   },
   subtitle: {
-    color: '#94A3B8',
+    color: colors.muted,
     fontSize: 13,
     marginBottom: 16,
   },
   message: {
-    color: '#94A3B8',
+    color: colors.muted,
     fontSize: 15,
     textAlign: 'center',
     marginVertical: 10,
   },
+  cameraHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  gridLine: { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.28)' },
+  photoMode: { color: colors.cyan, fontSize: 13, fontWeight: '800', textAlign: 'center', marginTop: 13 },
+  lastCapture: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.slate, borderRadius: 14,
+    padding: 8, gap: 12, marginBottom: 8 },
+  lastThumbnail: { width: 54, height: 44, borderRadius: 10 },
+  lastTitle: { color: colors.ink, fontSize: 15, fontWeight: '700', flex: 1 },
   cameraContainer: {
     flex: 1,
     borderRadius: 18,
@@ -349,7 +390,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    paddingVertical: 20,
+    paddingVertical: 13,
   },
   controlItem: {
     alignItems: 'center',
@@ -360,12 +401,12 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#1E293B',
+    backgroundColor: colors.slate,
     justifyContent: 'center',
     alignItems: 'center',
   },
   controlLabel: {
-    color: '#CBD5E1',
+    color: colors.muted,
     fontSize: 12,
   },
   captureButton: {
@@ -387,7 +428,7 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   status: {
-    color: '#94A3B8',
+    color: colors.muted,
     fontSize: 12,
     textAlign: 'center',
     marginBottom: 8,
@@ -406,7 +447,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     flexGrow: 1,
-    backgroundColor: '#38BDF8',
+    backgroundColor: colors.cyan,
     paddingHorizontal: 20,
     paddingVertical: 15,
     borderRadius: 12,
@@ -417,7 +458,7 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     flexGrow: 1,
-    backgroundColor: '#1E293B',
+    backgroundColor: colors.slate,
     paddingHorizontal: 20,
     paddingVertical: 15,
     borderRadius: 12,

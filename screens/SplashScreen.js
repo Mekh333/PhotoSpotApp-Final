@@ -8,34 +8,35 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { colors, editorialFont } from '../components/Design';
 
 export default function SplashScreen() {
   return (
     <View style={styles.container}>
       <StatusBar
-        barStyle="light-content"
-        backgroundColor="#0F172A"
+        barStyle="dark-content"
+        backgroundColor={colors.canvas}
       />
 
       <View style={styles.content}>
         <View style={styles.cameraCircle}>
           <Ionicons
             name="camera-outline"
-            size={28}
-            color="#F1F5F9"
+            size={38}
+            color={colors.ink}
           />
         </View>
 
         <Text style={styles.title}>PhotoSpot</Text>
 
         <Text style={styles.tagline}>
-          Discover. Capture. Remember.
+          Explore. Capture. Remember.
         </Text>
 
         <View style={styles.loading}>
           <ActivityIndicator
             size="small"
-            color="#38BDF8"
+            color={colors.accent}
           />
           <Text style={styles.loadingText}>
             LOADING...
@@ -49,7 +50,7 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    backgroundColor: colors.canvas,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -58,34 +59,35 @@ const styles = StyleSheet.create({
     marginTop: -35,
   },
   cameraCircle: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    backgroundColor: '#1E293B',
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: colors.border,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 22,
   },
   title: {
-    fontSize: 32,
+    fontFamily: editorialFont,
+    fontSize: 38,
     fontWeight: 'bold',
-    color: '#F1F5F9',
+    color: colors.ink,
   },
   tagline: {
-    fontSize: 14,
-    color: '#94A3B8',
+    fontSize: 16,
+    color: colors.muted,
     marginTop: 8,
   },
   loading: {
-    marginTop: 40,
+    marginTop: 50,
     alignItems: 'center',
     gap: 10,
   },
   loadingText: {
     fontSize: 10,
-    color: '#94A3B8',
+    color: colors.muted,
     letterSpacing: 1,
   },
 });
